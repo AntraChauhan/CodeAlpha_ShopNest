@@ -1,0 +1,31 @@
+{% extends 'base.html' %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<h1>Register</h1>
+
+<form method="post" class="form-card">
+    {% csrf_token %}
+    {% for field in form %}
+    <div class="form-group">
+        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}
+        <span class="field-error">{{ field.errors.0 }}</span>
+        {% endif %}
+    </div>
+    {% endfor %}
+    <button type="submit" class="btn">Create Account</button>
+</form>
+
+<p class="form-footer">Already have an account? <a href="{% url 'accounts:login' %}">Login here</a></p>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('input').forEach(function (el) {
+    if (el.type !== 'hidden') el.classList.add('form-input');
+});
+</script>
+{% endblock %}

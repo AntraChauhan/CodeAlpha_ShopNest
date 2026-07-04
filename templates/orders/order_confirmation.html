@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Order Confirmed{% endblock %}
+
+{% block content %}
+<h1>Order Confirmed!</h1>
+<p>Thank you for your order. Your order number is <strong>{{ order.order_number }}</strong>.</p>
+
+<h2>Order Details</h2>
+<table class="cart-table">
+    <thead>
+        <tr>
+            <th>Product</th>
+            <th>Price</th>
+            <th>Qty</th>
+            <th>Total</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for item in order.items.all %}
+        <tr>
+            <td>{{ item.product_name }}</td>
+            <td>${{ item.price }}</td>
+            <td>{{ item.quantity }}</td>
+            <td>${{ item.total_price }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+<p><strong>Grand Total: ${{ order.total_amount }}</strong></p>
+<p><strong>Deliver to:</strong> {{ order.full_name }}, {{ order.address }}</p>
+
+<a href="{% url 'shop:product_list' %}" class="btn">Continue Shopping</a>
+{% endblock %}

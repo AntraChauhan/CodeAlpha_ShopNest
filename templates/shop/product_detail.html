@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} | ShopNest{% endblock %}
+
+{% block content %}
+
+<p>
+    <a href="{% url 'shop:product_list' %}">← Back to Shop</a>
+</p>
+
+<div class="product-detail">
+
+    <h1>{{ product.name }}</h1>
+
+    <p class="price-large">${{ product.price }}</p>
+
+    <p class="stock">
+        Available Stock: {{ product.stock }}
+    </p>
+
+    <p>{{ product.description }}</p>
+
+    <hr>
+
+    <p><strong>⭐ Customer Rating:</strong> 4.8 / 5</p>
+
+    <p><strong>🚚 Estimated Delivery:</strong> 3–5 Business Days</p>
+
+    <p><strong>🔄 Return Policy:</strong> 7 Days Easy Return</p>
+
+    {% if user.is_authenticated %}
+
+        {% if product.in_stock %}
+
+        <form method="post" action="{% url 'cart:add_to_cart' product.pk %}">
+            {% csrf_token %}
+
+            <label for="quantity"><strong>Select Quantity</strong></label>
+
+            <input
+                type="number"
+                name="quantity"
+                id="quantity"
+                value="1"
+                min="1"
+                max="{{ product.stock }}">
+
+            <button type="submit" class="btn">
+                Add to My Cart
+            </button>
+
+        </form>
+
+        {% else %}
+
+        <p class="out-of-stock">
+            This item is currently unavailable.
+        </p>
+
+        {% endif %}
+
+    {% else %}
+
+    <p>
+        Please
+        <a href="{% url 'accounts:login' %}">Login</a>
+        to purchase this product.
+    </p>
+
+    {% endif %}
+
+</div>
+
+{% endblock %}

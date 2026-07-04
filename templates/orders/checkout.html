@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+
+{% block title %}Checkout{% endblock %}
+
+{% block content %}
+<h1>Checkout</h1>
+
+<div class="checkout-layout">
+    <form method="post" class="form-card">
+        {% csrf_token %}
+        <h2>Delivery Details</h2>
+        {% for field in form %}
+        <div class="form-group">
+            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+            <span class="field-error">{{ field.errors.0 }}</span>
+            {% endif %}
+        </div>
+        {% endfor %}
+        <button type="submit" class="btn">Place Order — ${{ cart.subtotal }}</button>
+    </form>
+
+    <div class="order-summary">
+        <h2>Order Summary</h2>
+        <ul>
+            {% for item in items %}
+            <li>{{ item.product.name }} x {{ item.quantity }} — ${{ item.total_price }}</li>
+            {% endfor %}
+        </ul>
+        <p><strong>Total: ${{ cart.subtotal }}</strong></p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.querySelectorAll('input, textarea').forEach(function (el) {
+    el.classList.add('form-input');
+});
+</script>
+{% endblock %}

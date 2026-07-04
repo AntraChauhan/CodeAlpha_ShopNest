@@ -1,0 +1,52 @@
+{% extends 'base.html' %}
+
+{% block title %}ShopNest - Products{% endblock %}
+
+{% block content %}
+
+<div class="hero">
+    <h1>Welcome to ShopNest</h1>
+    <p>Discover quality products at affordable prices.</p>
+
+    <input type="text" class="search-box" placeholder="Search products...">
+</div>
+
+{% if products %}
+<div class="product-grid">
+    {% for product in products %}
+    <div class="product-card">
+
+        <h3>
+            <a href="{% url 'shop:product_detail' product.pk %}">
+                {{ product.name }}
+            </a>
+        </h3>
+
+        <p class="price">${{ product.price }}</p>
+
+        <p class="description">
+            {{ product.description|truncatechars:90 }}
+        </p>
+
+        <p class="stock">
+            Available Stock : {{ product.stock }}
+        </p>
+
+        <a href="{% url 'shop:product_detail' product.pk %}" class="btn">
+            Explore Product
+        </a>
+
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+
+<div class="product-card">
+    <h3>No Products Available</h3>
+    <p>Please add products from the admin panel.</p>
+</div>
+
+{% endif %}
+
+{% endblock %}
