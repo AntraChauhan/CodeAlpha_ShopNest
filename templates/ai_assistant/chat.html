@@ -1,0 +1,275 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopNest AI Assistant</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f3f5fb;
+            color: #222;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+
+        .chat-box {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        .header {
+            text-align: center;
+            background: #3457c5;
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .header h1 {
+            margin: 0 0 8px;
+        }
+
+        .messages {
+            min-height: 250px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 15px 0;
+        }
+
+        .message {
+            padding: 12px 15px;
+            border-radius: 12px;
+            margin: 12px 0;
+            max-width: 85%;
+            line-height: 1.5;
+        }
+
+        .bot {
+            background: #eef1fb;
+        }
+
+        .user {
+            background: #3457c5;
+            color: white;
+            margin-left: auto;
+        }
+
+        .product {
+            background: #f8f9fc;
+            border: 1px solid #ddd;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 10px;
+        }
+
+        .product h3 {
+            margin: 0 0 8px;
+        }
+
+        .input-area {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        input {
+            flex: 1;
+            padding: 14px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 15px;
+            min-width: 0;
+        }
+
+        button {
+            background: #3457c5;
+            color: white;
+            border: none;
+            padding: 14px 22px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .suggestions {
+            color: #666;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        @media(max-width: 500px) {
+            .input-area {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="chat-box">
+
+        <div class="header">
+            <h1>ShopNest AI Assistant</h1>
+            <p>Your Smart Shopping Companion</p>
+        </div>
+
+        <div class="messages" id="messages" aria-live="polite">
+            <div class="message bot">
+                Hello! Welcome to ShopNest.
+                Tell me what you want to buy, and I will
+                help you find suitable products.
+            </div>
+        </div>
+
+        <form id="chatForm">
+            {% csrf_token %}
+
+            <div class="input-area">
+                <input
+                    type="text"
+                    id="userMessage"
+                    placeholder="Example: Suggest products under 1000"
+                    required
+                >
+
+                <button type="submit" id="sendButton">
+                    Send
+                </button>
+            </div>
+        </form>
+
+        <div class="suggestions">
+            Try asking:
+            <br>
+            • Suggest products under 1000
+            <br>
+            • Show Electronics products
+            <br>
+            • Recommend a Coffee Mug
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const chatForm = document.getElementById("chatForm");
+    const userMessage = document.getElementById("userMessage");
+    const messages = document.getElementById("messages");
+    const sendButton = document.getElementById("sendButton");
+
+    function addMessage(text, type) {
+        const message = document.createElement("div");
+        message.className = "message " + type;
+        message.textContent = text;
+
+        messages.appendChild(message);
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    function showProducts(products) {
+        products.forEach(product => {
+            const card = document.createElement("div");
+            card.className = "product";
+
+            const name = document.createElement("h3");
+            name.textContent = product.name;
+
+            const brand = document.createElement("p");
+            brand.textContent = "Brand: " + product.brand;
+
+            const price = document.createElement("p");
+            price.textContent = "Price: ₹" + product.price;
+
+            const category = document.createElement("p");
+            category.textContent = "Category: " + product.category;
+
+            const stock = document.createElement("p");
+            stock.textContent = "Available stock: " + product.stock;
+
+            card.append(name, brand, price, category, stock);
+            messages.appendChild(card);
+        });
+
+        messages.scrollTop = messages.scrollHeight;
+    }
+
+    chatForm.addEventListener("submit", async function(event) {
+        event.preventDefault();
+
+        const message = userMessage.value.trim();
+
+        if (!message) return;
+
+        addMessage(message, "user");
+
+        userMessage.value = "";
+        sendButton.disabled = true;
+        sendButton.textContent = "Please wait...";
+
+        try {
+            const csrfToken = document.querySelector(
+                '[name=csrfmiddlewaretoken]'
+            ).value;
+
+            const response = await fetch(
+                "{% url 'ai_assistant:ask_ai' %}",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "X-CSRFToken": csrfToken
+                    },
+                    body: JSON.stringify({
+                        message: message
+                    })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.reply || "Something went wrong.");
+            }
+
+            addMessage(data.reply, "bot");
+
+            if (data.products && data.products.length > 0) {
+                showProducts(data.products);
+            }
+
+        } catch (error) {
+            addMessage(
+                error.message || "Unable to connect. Please try again.",
+                "bot"
+            );
+        }
+
+        sendButton.disabled = false;
+        sendButton.textContent = "Send";
+        userMessage.focus();
+    });
+</script>
+
+</body>
+</html>

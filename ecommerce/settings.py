@@ -19,6 +19,7 @@ INSTALLED_APPS = [
     'shop',
     'cart',
     'orders',
+    'ai_assistant',
 ]
 
 MIDDLEWARE = [
